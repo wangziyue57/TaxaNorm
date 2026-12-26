@@ -29,7 +29,8 @@ URL: https://github.com/wangziyue57/TaxaNorm
 biocViews: Sequencing, Microbiome, Metagenomics, Normalization, Visualization
 Suggests: 
     rmarkdown,
-    knitr
+    knitr,
+    testthat
 VignetteBuilder: knitr
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)

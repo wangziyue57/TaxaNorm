@@ -185,8 +185,21 @@ fit_zinb <- function(count, depth, covar){ ## include covariates
 
   #print(fit)
 
+  if (inherits(fit, "try-error")) {
+    n <- length(count)
+    kx <- if (is.null(covar)) 2L else if (is.factor(covar) || is.character(covar)) 1L + nlevels(droplevels(as.factor(covar))) else 3L
+    n_coef <- kx + 3L
+    return(list(coefficients = rep(NA_real_, n_coef),
+                mu = rep(NA_real_, n),
+                theta = rep(NA_real_, n),
+                pi = rep(NA_real_, n),
+                converge = FALSE,
+                llk = NA_real_,
+                df = NA_integer_))
+  }
+
   # model character
-  converge = fit$converged
+  converge = isTRUE(fit$converged)
   llk <- fit$loglik
   df <- fit$df.residual
 
@@ -717,7 +730,9 @@ zinb.reg <- function (formula, data, subset, na.action, weights, offset,
   }
 
   if(inherits(fit,"try-error")==TRUE){
-    rval <- list(coefficients=rep(NA, (kx + kz + km)), estimates=list(mu = NA, pi = NA, theta = NA), vcov=NA, loglik=NA,
+    rval <- list(coefficients=rep(NA_real_, (kx + kz + km)),
+                 estimates=list(mu = rep(NA_real_, n), pi = rep(NA_real_, n), theta = rep(NA_real_, n)),
+                 vcov=NA, loglik=NA_real_, converged = FALSE,
                  optfit = fit, df.null = n - 3, df.residual = n - (kx + kz + km))
   }
 
